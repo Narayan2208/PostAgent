@@ -1,0 +1,65 @@
+{{define "layout.html"}}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{.Title}} — LinkedIn Post Agent</title>
+<script>
+// Set theme before first paint to avoid a flash of the wrong theme.
+(function () {
+  var t = localStorage.getItem('pa-theme');
+  if (!t) {
+    t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+  // ?theme=dark|light overrides (handy for testing/sharing a specific look)
+  var q = new URLSearchParams(location.search).get('theme');
+  if (q === 'dark' || q === 'light') t = q;
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav class="nav">
+  <h1><a href="/">PostAgent</a></h1>
+  <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+    <span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span><span class="nav-toggle-bar"></span>
+  </button>
+  <div class="nav-links" id="nav-links">
+    <a href="/" {{if eq .Page "dashboard"}}class="active"{{end}}>Dashboard</a>
+    <a href="/drafts" {{if eq .Page "drafts"}}class="active"{{end}}>Drafts</a>
+    <a href="/scheduled" {{if eq .Page "scheduled"}}class="active"{{end}}>Scheduled</a>
+    <a href="/topics" {{if eq .Page "topics"}}class="active"{{end}}>Topics</a>
+    <a href="/history" {{if eq .Page "history"}}class="active"{{end}}>History</a>
+    <a href="/cycles" {{if eq .Page "cycles"}}class="active"{{end}}>Cycles</a>
+    <a href="/guide" {{if eq .Page "guide"}}class="active"{{end}}>Guide</a>
+    <a href="/settings" {{if eq .Page "settings"}}class="active"{{end}}>Settings</a>
+    <form method="POST" action="/run" class="nav-run" data-confirm="Run a full agent cycle now? This researches topics and generates posts.">
+      <button type="submit" class="btn btn-primary btn-sm">⚡ Run Cycle</button>
+    </form>
+  </div>
+  <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark/light theme" title="Toggle dark/light theme">
+    <span class="theme-icon-dark">🌙</span><span class="theme-icon-light">☀️</span>
+  </button>
+  {{if .User}}
+  <div class="user-menu">
+    <button type="button" class="user-btn" id="user-btn" data-initial="{{firstChar .User.Name}}" aria-haspopup="true" aria-expanded="false" title="{{.User.Name}}">
+      {{if .User.Picture}}<img src="{{.User.Picture}}" alt="" referrerpolicy="no-referrer" onerror="var b=document.getElementById('user-btn');this.remove();var s=document.createElement('span');s.className='user-initial';s.textContent=b.getAttribute('data-initial');b.appendChild(s);">{{else}}<span class="user-initial">{{firstChar .User.Name}}</span>{{end}}
+    </button>
+    <div class="user-dropdown" id="user-dropdown">
+      <div class="user-info">
+        <div class="user-name">{{.User.Name}}</div>
+        {{if .User.Email}}<div class="user-email">{{.User.Email}}</div>{{end}}
+      </div>
+      <a href="/settings" class="user-menu-link">⚙️ Settings</a>
+      <form method="POST" action="/logout"><button type="submit" class="user-logout">Sign out</button></form>
+    </div>
+  </div>
+  {{end}}
+</nav>
+<div class="container">
+  {{.Content}}
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>{{end}}
